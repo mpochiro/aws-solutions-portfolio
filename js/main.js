@@ -108,42 +108,84 @@ updateExplanation();
 // AWS AUTO SCALING SIMULATOR
 // ========================================
 
+// ========================================
+// AWS AUTO SCALING AND RESILIENCE SIMULATOR
+// ========================================
+
 const scalingConfig = {
     minInstances: 2,
     maxInstances: 12,
+    maxInstancesPerZone: 6,
     capacityPerInstance: 250,
     targetUtilization: 0.70,
     hourlyInstanceCost: 0.02
 };
 
+// Infrastructure state
+
+let failedZone = null;
+let recoveryActive = false;
+
+// Connect interface controls
+
 const trafficSlider = document.getElementById("traffic-slider");
 
-function renderAvailabilityZone(zoneId, activeInstances) {
+const failZoneA = document.getElementById("fail-zone-a");
+const failZoneB = document.getElementById("fail-zone-b");
+
+const recoverCapacity = document.getElementById("recover-capacity");
+const restoreZones = document.getElementById("restore-zones");
+
+
+// ========================================
+// RENDER AVAILABILITY ZONES
+// ========================================
+
+function renderAvailabilityZone(
+    zoneId,
+    activeInstances,
+    offlineInstances = 0
+) {
 
     const zone = document.getElementById(zoneId);
 
     zone.replaceChildren();
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < scalingConfig.maxInstancesPerZone; i++) {
 
         const instance = document.createElement("div");
 
-        const isActive = i < activeInstances;
+        let state = "inactive";
+        let label = "Inactive";
 
-        instance.className = isActive
-            ? "ec2-instance running"
-            : "ec2-instance inactive";
+        if (i < activeInstances) {
+
+            state = "running";
+            label = "Running";
+
+        } else if (i < activeInstances + offlineInstances) {
+
+            state = "offline";
+            label = "Offline";
+
+        }
+
+        instance.className = `ec2-instance ${state}`;
 
         instance.innerHTML = `
             <span class="instance-indicator"></span>
             <strong>EC2</strong>
-            <small>${isActive ? "Running" : "Inactive"}</small>
+            <small>${label}</small>
         `;
 
         zone.appendChild(instance);
     }
 }
 
+
+// ========================================
+// UPDATE SIMULATOR
+// ========================================
 
 function updateSimulator() {
 
@@ -157,7 +199,7 @@ function updateSimulator() {
         traffic / targetCapacity
     );
 
-    const activeInstances = Math.min(
+    const desiredInstances = Math.min(
         scalingConfig.maxInstances,
         Math.max(
             scalingConfig.minInstances,
@@ -165,35 +207,137 @@ function updateSimulator() {
         )
     );
 
-    const totalCapacity =
-        activeInstances *
+    // Normal distribution across two Availability Zones
+
+    const normalZoneA = Math.ceil(desiredInstances / 2);
+    const normalZoneB = Math.floor(desiredInstances / 2);
+
+    let healthyZoneA = normalZoneA;
+    let healthyZoneB = normalZoneB;
+
+    let offlineZoneA = 0;
+    let offlineZoneB = 0;
+
+
+    // ========================================
+    // FAILURE AND RECOVERY LOGIC
+    // ========================================
+
+    if (failedZone === "A") {
+
+        offlineZoneA = normalZoneA;
+        healthyZoneA = 0;
+
+        if (recoveryActive) {
+
+            healthyZoneB = Math.min(
+                scalingConfig.maxInstancesPerZone,
+                desiredInstances
+            );
+
+        }
+
+    } else if (failedZone === "B") {
+
+        offlineZoneB = normalZoneB;
+        healthyZoneB = 0;
+
+        if (recoveryActive) {
+
+            healthyZoneA = Math.min(
+                scalingConfig.maxInstancesPerZone,
+                desiredInstances
+            );
+
+        }
+
+    }
+
+
+    // ========================================
+    // CAPACITY AND PERFORMANCE METRICS
+    // ========================================
+
+    const healthyInstances =
+        healthyZoneA + healthyZoneB;
+
+    const modeledInstances =
+        healthyInstances + offlineZoneA + offlineZoneB;
+
+    const plannedCapacity =
+        desiredInstances *
         scalingConfig.capacityPerInstance;
 
+    const remainingCapacity =
+        healthyInstances *
+        scalingConfig.capacityPerInstance;
+
+    const servedDemand = Math.min(
+        traffic,
+        remainingCapacity
+    );
+
+    const unservedDemand = Math.max(
+        0,
+        traffic - remainingCapacity
+    );
+
+    const demandServedPercentage =
+        traffic === 0
+            ? 100
+            : (servedDemand / traffic) * 100;
+
     const utilization =
-        (traffic / totalCapacity) * 100;
+        remainingCapacity === 0
+            ? 0
+            : (servedDemand / remainingCapacity) * 100;
 
     const hourlyCost =
-        activeInstances *
+        modeledInstances *
         scalingConfig.hourlyInstanceCost;
 
-    // Distribute instances across two Availability Zones.
 
-    const zoneA = Math.ceil(activeInstances / 2);
-    const zoneB = Math.floor(activeInstances / 2);
+    // ========================================
+    // RENDER INFRASTRUCTURE
+    // ========================================
 
-    renderAvailabilityZone("zone-a", zoneA);
-    renderAvailabilityZone("zone-b", zoneB);
+    renderAvailabilityZone(
+        "zone-a",
+        healthyZoneA,
+        offlineZoneA
+    );
 
-    // Update dashboard metrics.
+    renderAvailabilityZone(
+        "zone-b",
+        healthyZoneB,
+        offlineZoneB
+    );
+
+    document.getElementById("az-a")
+        .classList.toggle("failed", failedZone === "A");
+
+    document.getElementById("az-b")
+        .classList.toggle("failed", failedZone === "B");
+
+    document.getElementById("zone-a-status").textContent =
+        failedZone === "A" ? "Unavailable" : "Operational";
+
+    document.getElementById("zone-b-status").textContent =
+        failedZone === "B" ? "Unavailable" : "Operational";
+
+
+    // ========================================
+    // UPDATE SCALING METRICS
+    // ========================================
 
     document.getElementById("traffic-value").textContent =
         traffic.toLocaleString();
 
     document.getElementById("instance-count").textContent =
-        activeInstances;
+        desiredInstances;
 
     document.getElementById("total-capacity").textContent =
-        totalCapacity.toLocaleString();
+        plannedCapacity.toLocaleString();
 
     document.getElementById("utilization").textContent =
         utilization.toFixed(1) + "%";
@@ -201,44 +345,180 @@ function updateSimulator() {
     document.getElementById("hourly-cost").textContent =
         "$" + hourlyCost.toFixed(2);
 
-    // Explain the architecture's response.
 
-    let insight;
+    // ========================================
+    // UPDATE RESILIENCE METRICS
+    // ========================================
 
-    if (requiredInstances > scalingConfig.maxInstances) {
+    document.getElementById("healthy-instances").textContent =
+        healthyInstances;
 
-        insight =
-            "The scaling group has reached its maximum " +
-            "instance limit. Additional demand may exceed " +
-            "the target utilization.";
+    document.getElementById("remaining-capacity").textContent =
+        remainingCapacity.toLocaleString();
 
-    } else if (activeInstances === scalingConfig.minInstances) {
+    document.getElementById("demand-served").textContent =
+        demandServedPercentage.toFixed(1) + "%";
 
-        insight =
-            "Customer demand is low. The scaling group " +
-            "maintains its minimum of two instances across " +
-            "two Availability Zones to support availability.";
+    document.getElementById("unserved-demand").textContent =
+        unservedDemand.toLocaleString();
+
+
+    // ========================================
+    // SYSTEM STATUS
+    // ========================================
+
+    const systemStatus =
+        document.getElementById("system-status");
+
+    if (failedZone === null) {
+
+        systemStatus.className =
+            "system-status operational";
+
+        systemStatus.textContent =
+            "System Operational";
+
+    } else if (unservedDemand > 0) {
+
+        systemStatus.className =
+            "system-status critical";
+
+        systemStatus.textContent =
+            "Critical: Insufficient Capacity";
 
     } else {
 
-        insight =
-            `At ${traffic.toLocaleString()} requests per second, ` +
-            `the model requires ${activeInstances} EC2 instances ` +
-            `to maintain utilization at or below the 70% target. ` +
-            `Instances are distributed across two Availability ` +
-            `Zones to reduce exposure to localized failures.`;
+        systemStatus.className =
+            "system-status degraded";
+
+        systemStatus.textContent =
+            "Degraded: Redundancy Lost";
+
+    }
+
+
+    // ========================================
+    // ARCHITECTURE INSIGHTS
+    // ========================================
+
+    let scalingInsight =
+        `At ${traffic.toLocaleString()} requests per second, ` +
+        `the scaling model targets ${desiredInstances} EC2 ` +
+        `instances to balance performance and compute costs.`;
+
+    if (requiredInstances > scalingConfig.maxInstances) {
+
+        scalingInsight +=
+            " The maximum instance limit has been reached.";
+
     }
 
     document.getElementById("scaling-insight").textContent =
-        insight;
+        scalingInsight;
+
+
+    let resilienceInsight;
+
+    if (failedZone === null) {
+
+        resilienceInsight =
+            "Both Availability Zones are operational. " +
+            "Compute capacity is distributed across independent " +
+            "failure domains to reduce infrastructure risk.";
+
+    } else if (recoveryActive) {
+
+        resilienceInsight =
+            `Replacement capacity has been simulated in ` +
+            `Availability Zone ${failedZone === "A" ? "B" : "A"}. ` +
+            `The surviving zone supports a maximum of ` +
+            `${scalingConfig.maxInstancesPerZone} instances ` +
+            `in this model. Multi-AZ redundancy remains unavailable.`;
+
+    } else {
+
+        resilienceInsight =
+            `Availability Zone ${failedZone} is unavailable. ` +
+            `Traffic is redirected to healthy instances ` +
+            `after simulated failure detection.`;
+
+    }
+
+    if (unservedDemand > 0) {
+
+        resilienceInsight +=
+            ` Current capacity cannot serve approximately ` +
+            `${unservedDemand.toLocaleString()} requests per second.`;
+
+    } else if (failedZone !== null) {
+
+        resilienceInsight +=
+            " Remaining capacity can serve current demand, " +
+            "but the architecture has lost its redundancy.";
+
+    }
+
+    document.getElementById("resilience-description").textContent =
+        resilienceInsight;
+
+
+    // ========================================
+    // BUTTON STATES
+    // ========================================
+
+    failZoneA.disabled = failedZone !== null;
+    failZoneB.disabled = failedZone !== null;
+
+    recoverCapacity.disabled =
+        failedZone === null || recoveryActive;
+
+    restoreZones.disabled = failedZone === null;
 }
 
 
-// Initialize simulator and respond to traffic changes.
+// ========================================
+// EVENT LISTENERS
+// ========================================
 
 if (trafficSlider) {
 
-    trafficSlider.addEventListener("input", updateSimulator);
+    trafficSlider.addEventListener("input", () => {
+
+        recoveryActive = false;
+        updateSimulator();
+
+    });
+
+    failZoneA.addEventListener("click", () => {
+
+        failedZone = "A";
+        recoveryActive = false;
+        updateSimulator();
+
+    });
+
+    failZoneB.addEventListener("click", () => {
+
+        failedZone = "B";
+        recoveryActive = false;
+        updateSimulator();
+
+    });
+
+    recoverCapacity.addEventListener("click", () => {
+
+        recoveryActive = true;
+        updateSimulator();
+
+    });
+
+    restoreZones.addEventListener("click", () => {
+
+        failedZone = null;
+        recoveryActive = false;
+        updateSimulator();
+
+    });
 
     updateSimulator();
 }

@@ -209,7 +209,52 @@
                 </div>
 
             </div>
+<div class="failure-controls">
 
+    <h3>Infrastructure Failure Simulation</h3>
+
+    <p>
+        Simulate an Availability Zone outage to explore
+        fault tolerance, capacity loss and recovery.
+    </p>
+
+    <div class="failure-buttons">
+
+        <button type="button"
+                id="fail-zone-a"
+                class="failure-btn">
+            Fail Zone A
+        </button>
+
+        <button type="button"
+                id="fail-zone-b"
+                class="failure-btn">
+            Fail Zone B
+        </button>
+
+        <button type="button"
+                id="recover-capacity"
+                class="recovery-btn"
+                disabled>
+            Recover Capacity
+        </button>
+
+        <button type="button"
+                id="restore-zones"
+                class="restore-btn"
+                disabled>
+            Restore Zones
+        </button>
+
+    </div>
+
+    <div id="system-status"
+         class="system-status operational"
+         role="status">
+        System Operational
+    </div>
+
+</div>
             <div class="architecture">
 
                 <div class="architecture-node customers">
@@ -229,15 +274,20 @@
                     <h4>EC2 Auto Scaling Group</h4>
 
                     <div class="availability-zones">
-
-                        <div class="availability-zone">
-                            <h4>Availability Zone A</h4>
+<div class="availability-zone" id="az-a">
+    <h4>Availability Zone A</h4>
+    <p class="zone-status" id="zone-a-status">
+        Operational
+    </p>
                             <div id="zone-a"
                                  class="instance-grid"></div>
                         </div>
 
-                        <div class="availability-zone">
-                            <h4>Availability Zone B</h4>
+                        <div class="availability-zone" id="az-b">
+    <h4>Availability Zone B</h4>
+    <p class="zone-status" id="zone-b-status">
+        Operational
+    </p>
                             <div id="zone-b"
                                  class="instance-grid"></div>
                         </div>
@@ -251,43 +301,79 @@
             <div class="sim-metrics">
 
                 <div class="metric">
-                    <span>Running Instances</span>
+                    <span>Desired Instances</span>
                     <strong id="instance-count">5</strong>
                 </div>
 
                 <div class="metric">
-                    <span>Total Capacity</span>
+                    <span>Planned Capacity</span>
                     <strong id="total-capacity">1,250</strong>
                     <small>requests/sec</small>
                 </div>
 
                 <div class="metric">
-                    <span>Average Utilization</span>
+                    <span>Healthy Instance Utilization</span>
                     <strong id="utilization">60%</strong>
                 </div>
 
                 <div class="metric">
-                    <span>Illustrative Hourly Cost</span>
+                    <span>Illustrative Compute Cost/hr</span>
                     <strong id="hourly-cost">$0.10</strong>
                 </div>
 
             </div>
+<div class="resilience-metrics">
 
+    <div class="metric">
+        <span>Healthy Instances</span>
+        <strong id="healthy-instances">5</strong>
+    </div>
+
+    <div class="metric">
+        <span>Remaining Capacity</span>
+        <strong id="remaining-capacity">1,250</strong>
+        <small>requests/sec</small>
+    </div>
+
+    <div class="metric">
+        <span>Demand Served</span>
+        <strong id="demand-served">100%</strong>
+    </div>
+
+    <div class="metric">
+        <span>Unserved Demand</span>
+        <strong id="unserved-demand">0</strong>
+        <small>requests/sec</small>
+    </div>
+
+</div>
+
+<div class="resilience-insight" aria-live="polite">
+
+    <h4>Resilience Analysis</h4>
+
+    <p id="resilience-description">
+        Both Availability Zones are operational.
+    </p>
+
+</div>
             <div class="sim-insight">
                 <h4>Architecture Insight</h4>
                 <p id="scaling-insight"></p>
             </div>
 
             <p class="sim-disclaimer">
-                Educational simulation only. Assumes 250
-                requests per second per instance, 70% target
-                utilization, 2–12 instances and an illustrative
-                cost of $0.02 per instance-hour. Scaling is
-                instantaneous in this model. Actual AWS
-                performance, scaling behavior and pricing vary.
-                Load balancer, networking and other charges
-                are excluded.
-            </p>
+    Educational simulation only. Assumes 250 requests
+    per second per instance, 70% target utilization,
+    2–12 desired instances, a hypothetical six-instance
+    limit per zone and $0.02 per modeled instance-hour.
+    Offline instances are included in illustrative costs.
+    Failure detection, recovery and restoration are
+    instantaneous in this model. Changing traffic resets
+    the recovery simulation. Actual AWS behavior,
+    performance and billing vary. Other AWS charges
+    are excluded.
+</p>
 
         </div>
 
