@@ -18,6 +18,7 @@
                 <a href="#about">About</a>
                 <a href="#projects">Projects</a>
                 <a href="#explain">Explain It Simply</a>
+                <a href="#simulator">Architecture Lab</a>
                 <a href="#certifications">Certifications</a>
                 <a href="#contact">Contact</a>
             </div>
@@ -169,7 +170,129 @@
 
     </div>
 </section>
+<section id="simulator" class="section">
+    <div class="container">
 
+        <span class="eyebrow">INTERACTIVE ARCHITECTURE LAB</span>
+
+        <h2>AWS Auto Scaling Simulator</h2>
+
+        <p>
+            Explore how cloud infrastructure responds to
+            changing customer demand across multiple
+            Availability Zones.
+        </p>
+
+        <div class="simulator">
+
+            <div class="sim-controls">
+
+                <label for="traffic-slider">
+                    Incoming customer traffic
+                </label>
+
+                <h3>
+                    <span id="traffic-value">750</span>
+                    requests/sec
+                </h3>
+
+                <input type="range"
+                       id="traffic-slider"
+                       min="0"
+                       max="2000"
+                       step="50"
+                       value="750">
+
+                <div class="range-labels">
+                    <span>0 req/s</span>
+                    <span>2,000 req/s</span>
+                </div>
+
+            </div>
+
+            <div class="architecture">
+
+                <div class="architecture-node customers">
+                    Customer Traffic
+                </div>
+
+                <div class="architecture-connector"></div>
+
+                <div class="architecture-node load-balancer">
+                    Application Load Balancer
+                </div>
+
+                <div class="architecture-connector"></div>
+
+                <div class="asg-container">
+
+                    <h4>EC2 Auto Scaling Group</h4>
+
+                    <div class="availability-zones">
+
+                        <div class="availability-zone">
+                            <h4>Availability Zone A</h4>
+                            <div id="zone-a"
+                                 class="instance-grid"></div>
+                        </div>
+
+                        <div class="availability-zone">
+                            <h4>Availability Zone B</h4>
+                            <div id="zone-b"
+                                 class="instance-grid"></div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="sim-metrics">
+
+                <div class="metric">
+                    <span>Running Instances</span>
+                    <strong id="instance-count">5</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Total Capacity</span>
+                    <strong id="total-capacity">1,250</strong>
+                    <small>requests/sec</small>
+                </div>
+
+                <div class="metric">
+                    <span>Average Utilization</span>
+                    <strong id="utilization">60%</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Illustrative Hourly Cost</span>
+                    <strong id="hourly-cost">$0.10</strong>
+                </div>
+
+            </div>
+
+            <div class="sim-insight">
+                <h4>Architecture Insight</h4>
+                <p id="scaling-insight"></p>
+            </div>
+
+            <p class="sim-disclaimer">
+                Educational simulation only. Assumes 250
+                requests per second per instance, 70% target
+                utilization, 2–12 instances and an illustrative
+                cost of $0.02 per instance-hour. Scaling is
+                instantaneous in this model. Actual AWS
+                performance, scaling behavior and pricing vary.
+                Load balancer, networking and other charges
+                are excluded.
+            </p>
+
+        </div>
+
+    </div>
+</section>
         <section id="certifications" class="section">
             <div class="container">
                 <h2>Certifications</h2>

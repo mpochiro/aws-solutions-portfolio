@@ -513,3 +513,241 @@ a:focus-visible {
         flex-direction: column;
     }
 }
+/* ========================================
+   AWS ARCHITECTURE SIMULATOR
+======================================== */
+
+.simulator {
+    margin-top: 32px;
+    padding: 32px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.sim-controls label {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.sim-controls h3 {
+    margin: 10px 0 20px;
+    font-size: 1.8rem;
+    color: var(--accent);
+}
+
+#traffic-slider {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.architecture {
+    margin: 32px 0;
+    padding: 28px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.architecture-node {
+    width: fit-content;
+    max-width: 100%;
+    margin: auto;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.customers {
+    background: #e2e8f0;
+    color: #334155;
+    border: 1px solid #94a3b8;
+}
+
+.load-balancer {
+    background: #ede9fe;
+    color: #6d28d9;
+    border: 1px solid #a78bfa;
+}
+
+.architecture-connector {
+    width: 2px;
+    height: 28px;
+    background: #94a3b8;
+    margin: auto;
+}
+
+.asg-container {
+    padding: 20px;
+    border: 2px dashed #d97706;
+    border-radius: 10px;
+    background: #fffbeb;
+}
+
+.asg-container > h4 {
+    text-align: center;
+    color: #92400e;
+    margin-bottom: 18px;
+}
+
+.availability-zones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.availability-zone {
+    padding: 16px;
+    background: white;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+}
+
+.availability-zone h4 {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #475569;
+    margin-bottom: 16px;
+}
+
+.instance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.ec2-instance {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 5px;
+    border-radius: 8px;
+    transition: opacity 0.25s ease,
+                background 0.25s ease;
+}
+
+.ec2-instance.running {
+    background: #fff7ed;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+}
+
+.ec2-instance.inactive {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    opacity: 0.45;
+}
+
+.instance-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    margin-bottom: 8px;
+}
+
+.running .instance-indicator {
+    background: #16a34a;
+}
+
+.ec2-instance small {
+    font-size: 0.7rem;
+}
+
+.sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.metric {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.8rem;
+    color: var(--primary);
+}
+
+.metric small {
+    color: var(--muted);
+}
+
+.sim-insight {
+    margin-top: 24px;
+    padding: 20px;
+    background: #eff6ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+}
+
+.sim-insight h4 {
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.sim-disclaimer {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 900px) {
+
+    .sim-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .instance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .simulator {
+        padding: 16px;
+    }
+
+    .architecture {
+        padding: 12px;
+    }
+
+    .asg-container {
+        padding: 12px;
+    }
+
+    .availability-zones {
+        grid-template-columns: 1fr;
+    }
+
+    .metric {
+        padding: 12px;
+    }
+
+    .metric strong {
+        font-size: 1.4rem;
+    }
+}

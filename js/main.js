@@ -104,3 +104,141 @@ technicalButton.addEventListener("click", function () {
 // Initialize the demonstration
 
 updateExplanation();
+// ========================================
+// AWS AUTO SCALING SIMULATOR
+// ========================================
+
+const scalingConfig = {
+    minInstances: 2,
+    maxInstances: 12,
+    capacityPerInstance: 250,
+    targetUtilization: 0.70,
+    hourlyInstanceCost: 0.02
+};
+
+const trafficSlider = document.getElementById("traffic-slider");
+
+function renderAvailabilityZone(zoneId, activeInstances) {
+
+    const zone = document.getElementById(zoneId);
+
+    zone.replaceChildren();
+
+    for (let i = 0; i < 6; i++) {
+
+        const instance = document.createElement("div");
+
+        const isActive = i < activeInstances;
+
+        instance.className = isActive
+            ? "ec2-instance running"
+            : "ec2-instance inactive";
+
+        instance.innerHTML = `
+            <span class="instance-indicator"></span>
+            <strong>EC2</strong>
+            <small>${isActive ? "Running" : "Inactive"}</small>
+        `;
+
+        zone.appendChild(instance);
+    }
+}
+
+
+function updateSimulator() {
+
+    const traffic = Number(trafficSlider.value);
+
+    const targetCapacity =
+        scalingConfig.capacityPerInstance *
+        scalingConfig.targetUtilization;
+
+    const requiredInstances = Math.ceil(
+        traffic / targetCapacity
+    );
+
+    const activeInstances = Math.min(
+        scalingConfig.maxInstances,
+        Math.max(
+            scalingConfig.minInstances,
+            requiredInstances
+        )
+    );
+
+    const totalCapacity =
+        activeInstances *
+        scalingConfig.capacityPerInstance;
+
+    const utilization =
+        (traffic / totalCapacity) * 100;
+
+    const hourlyCost =
+        activeInstances *
+        scalingConfig.hourlyInstanceCost;
+
+    // Distribute instances across two Availability Zones.
+
+    const zoneA = Math.ceil(activeInstances / 2);
+    const zoneB = Math.floor(activeInstances / 2);
+
+    renderAvailabilityZone("zone-a", zoneA);
+    renderAvailabilityZone("zone-b", zoneB);
+
+    // Update dashboard metrics.
+
+    document.getElementById("traffic-value").textContent =
+        traffic.toLocaleString();
+
+    document.getElementById("instance-count").textContent =
+        activeInstances;
+
+    document.getElementById("total-capacity").textContent =
+        totalCapacity.toLocaleString();
+
+    document.getElementById("utilization").textContent =
+        utilization.toFixed(1) + "%";
+
+    document.getElementById("hourly-cost").textContent =
+        "$" + hourlyCost.toFixed(2);
+
+    // Explain the architecture's response.
+
+    let insight;
+
+    if (requiredInstances > scalingConfig.maxInstances) {
+
+        insight =
+            "The scaling group has reached its maximum " +
+            "instance limit. Additional demand may exceed " +
+            "the target utilization.";
+
+    } else if (activeInstances === scalingConfig.minInstances) {
+
+        insight =
+            "Customer demand is low. The scaling group " +
+            "maintains its minimum of two instances across " +
+            "two Availability Zones to support availability.";
+
+    } else {
+
+        insight =
+            `At ${traffic.toLocaleString()} requests per second, ` +
+            `the model requires ${activeInstances} EC2 instances ` +
+            `to maintain utilization at or below the 70% target. ` +
+            `Instances are distributed across two Availability ` +
+            `Zones to reduce exposure to localized failures.`;
+    }
+
+    document.getElementById("scaling-insight").textContent =
+        insight;
+}
+
+
+// Initialize simulator and respond to traffic changes.
+
+if (trafficSlider) {
+
+    trafficSlider.addEventListener("input", updateSimulator);
+
+    updateSimulator();
+}
