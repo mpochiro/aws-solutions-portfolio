@@ -435,7 +435,60 @@
         </button>
     </div>
 
-    <div id="service-desk-dashboard" hidden>
+
+<div id="service-desk-dashboard" hidden>
+    <h3>Service Request Dashboard</h3>
+
+    <div class="desk-metrics">
+        <div class="desk-metric">
+            <span>Total Requests</span>
+            <strong id="total-requests">0</strong>
+        </div>
+        <div class="desk-metric">
+            <span>Open Requests</span>
+            <strong id="open-requests">0</strong>
+        </div>
+        <div class="desk-metric">
+            <span>Resolved / Closed</span>
+            <strong id="resolved-requests">0</strong>
+        </div>
+    </div>
+
+    <h3>Create Service Request</h3>
+
+    <form id="request-form" class="desk-form">
+        <label for="request-title">Request Title</label>
+        <input id="request-title" required maxlength="100">
+
+        <label for="request-customer">Customer</label>
+        <input id="request-customer" required maxlength="100">
+
+        <label for="request-description">Description</label>
+        <textarea id="request-description"
+                  required maxlength="1000"></textarea>
+
+        <label for="request-priority">Priority</label>
+        <select id="request-priority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+        </select>
+
+        <button type="submit">Create Request</button>
+    </form>
+
+    <p id="desk-message" role="status"></p>
+
+    <div class="desk-list-header">
+        <h3>Service Requests</h3>
+        <button id="refresh-requests" type="button">
+            Refresh
+        </button>
+    </div>
+
+    <div id="request-list"></div>
+</div>
         <h3>Service Request Dashboard</h3>
         <p>
             Authenticated session established.

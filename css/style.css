@@ -1081,3 +1081,132 @@ a:focus-visible {
     color: #dc2626;
     margin-top: 12px;
 }
+
+/* Live Service Desk Dashboard */
+
+.desk-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin: 24px 0;
+}
+
+.desk-metric {
+    padding: 20px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.desk-metric span {
+    display: block;
+    font-size: 14px;
+}
+
+.desk-metric strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 8px;
+    color: #2563eb;
+}
+
+.desk-form {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.desk-form label {
+    font-weight: 600;
+}
+
+.desk-form input,
+.desk-form textarea,
+.desk-form select,
+.desk-actions select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+}
+
+.desk-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.desk-form button {
+    justify-self: start;
+}
+
+.desk-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 24px 0 15px;
+}
+
+.desk-request-card {
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.desk-request-card h4 {
+    margin: 0 0 10px;
+}
+
+.desk-request-meta {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.desk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.desk-actions select {
+    width: auto;
+}
+
+.service-desk .desk-delete {
+    background: #b91c1c;
+}
+
+.service-desk .desk-delete:hover {
+    background: #991b1b;
+}
+
+#desk-message {
+    padding: 10px 0;
+    font-weight: 600;
+}
+
+.desk-error {
+    color: #dc2626;
+}
+
+@media (max-width: 600px) {
+    .desk-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .desk-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .desk-actions select {
+        width: 100%;
+    }
+}
