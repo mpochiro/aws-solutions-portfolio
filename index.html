@@ -411,9 +411,47 @@
         <div class="container">
             <p>&copy; 2026 Michael Pochiro. All rights reserved.</p>
         </div>
+
+<section id="service-desk" class="service-desk">
+    <h2>AWS Serverless Service Desk</h2>
+
+    <p>
+        A cloud-native service management application
+        built with Amazon API Gateway, AWS Lambda,
+        Amazon DynamoDB, Amazon Cognito and CloudWatch.
+    </p>
+
+    <div class="service-desk-auth">
+        <p id="auth-status" role="status">
+            Checking authentication...
+        </p>
+
+        <button id="login-btn" type="button" hidden>
+            Sign In
+        </button>
+
+        <button id="logout-btn" type="button" hidden>
+            Sign Out
+        </button>
+    </div>
+
+    <div id="service-desk-dashboard" hidden>
+        <h3>Service Request Dashboard</h3>
+        <p>
+            Authenticated session established.
+            Service request management is available
+            after API integration.
+        </p>
+    </div>
+
+    <p id="auth-error" role="alert" hidden></p>
+</section>
+
     </footer>
 
     <script src="js/main.js"></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/service-desk.js" defer></script>
 
 </body>
 </html>
