@@ -1,7 +1,7 @@
 
 const AUTH_CONFIG = {
     domain: "https://us-east-1mzgvf0gvn.auth.us-east-1.amazoncognito.com",
-    clientId: "47pjs1bh48b8avnrovgg75b2kc",
+    clientId: "47pjslbh48b8avnrovgg75b2kc",
     redirectUri: "https://mpochiro.github.io/aws-solutions-portfolio/",
     logoutUri: "https://mpochiro.github.io/aws-solutions-portfolio/",
     scope: "openid email"
